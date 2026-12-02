@@ -349,3 +349,226 @@ Para executar todos os testes:
 flutter pub get
 flutter test
 ```
+
+---
+
+## Sprint 3 (N3)
+ 
+### Pedido do cliente
+ 
+**Fala do cliente:** “Escrevi uma nota no celular, sem internet, e quando abri o app em outro aparelho ela não estava lá. Em outro dia apareceu duplicada.”
+ 
+**O que inferimos:** a nota escrita em um aparelho, com ou sem internet, deve aparecer em qualquer outro aparelho da mesma conta, uma única vez e com o conteúdo completo.
+ 
+**O que investigamos:** como a nota é enviada depois de escrita offline e o que impede (ou permite) que ela seja enviada duas vezes. O caminho completo está em docs/MAPEAMENTO.md no repositório.
+ 
+**Parte do pedido já funcionava:** a US2 do Sprint 2 (PR \#13) já resolveu o envio único da nota criada offline. Seguindo a regra da N3, esses itens entram no backlog como prontos, com o teste que comprova, e a equipe assumiu os outros itens do pedido (seção Backlog do Sprint 3).
+ 
+### User Story do Sprint 3
+ 
+**US3: Nota sincronizada entre aparelhos**
+ 
+**Como** usuário do NOtat, **quero** que a nota que escrevi em um aparelho, com ou sem internet, apareça em qualquer outro aparelho da minha conta uma única vez e com o conteúdo completo, **para** não perder notas nem ter notas repetidas.
+ 
+**Critérios de aceite:**
+ 
+- Dado que o usuário escreve uma nota sem internet, quando a conexão volta, então a nota é enviada ao servidor uma única vez e aparece no outro aparelho.
+- Dado que a tela de salvar está aberta, quando o usuário toca em “Save” mais de uma vez, então existe uma única nota.
+- Dado que o envio falhou no meio, quando o app envia de novo, então a nota não é duplicada.
+- Dado que a nota tem texto e está em uma pasta, quando ela é sincronizada, então o conteúdo chega completo e a nota aparece na pasta certa.
+- Dado que a nota ainda não foi confirmada pelo servidor, quando o usuário olha a lista, então o card mostra que ela está aguardando sincronização.
+- Dado que o usuário apaga ou edita uma nota sem internet, quando ele salva, então a tela não trava e a mudança sobe quando a conexão volta.
+**Verificação INVEST:**
+ 
+| **Critério** | **Resultado** | **Justificativa**                                                                                                             |
+|--------------|---------------|-------------------------------------------------------------------------------------------------------------------------------|
+| Independente | Sim           | O envio único já foi entregue na US2 (N2). Os itens que faltam não dependem de outra história.                                |
+| Negociável   | Sim           | A forma de evitar a duplicata (id gerado no aparelho, upsert, envio em lote) foi decidida pela equipe depois de ler o código. |
+| Valiosa      | Sim           | O usuário não perde notas nem vê notas repetidas em outro aparelho.                                                           |
+| Estimável    | Sim           | A causa foi encontrada no código antes da estimativa, o que reduziu a incerteza.                                              |
+| Pequena      | Sim           | Cabe no sprint. A parte maior (envio único) já estava pronta.                                                                 |
+| Testável     | Sim           | Cada critério vira um teste automatizado com o dublê que simula o aparelho offline e o servidor.                              |
+ 
+### Plano do release
+ 
+**Objetivo do release:** a nota escrita em qualquer aparelho, com ou sem internet, aparece em todos os aparelhos da conta uma única vez e completa.
+ 
+**MVP (o mínimo que resolve o pedido):**
+ 
+| **\#** | **Item do MVP**                                                                            | **MoSCoW** | **Justificativa**                                                                              | **Situação**                  |
+|--------|--------------------------------------------------------------------------------------------|------------|------------------------------------------------------------------------------------------------|-------------------------------|
+| 1      | Nota criada offline é enviada uma única vez ao reconectar (id gerado no aparelho + upsert) | Must       | É o centro do pedido: a nota não aparecia ou aparecia duplicada.                               | Pronto na N2 (PR \#13)        |
+| 2      | Salvar offline não trava a tela e o “Save” ignora toques repetidos                         | Must       | A tela travada era o que levava o usuário a salvar de novo e criar a duplicata.                | Feito no Sprint 3             |
+| 3      | Ícone de “aguardando sincronização” até o servidor confirmar                               | Must       | O cliente quer saber se a nota subiu. A nota só aparece como enviada depois da confirmação.    | Pronto na N2 (PR \#13)        |
+| 4      | Apagar e editar nota offline sem travar                                                    | Should     | Mesmo defeito do item 2 em outras telas. Não impede o pedido principal, mas o usuário percebe. | Feito no Sprint 3             |
+| 5      | Nota e lista da pasta no mesmo envio (WriteBatch) e funcionando sem o documento de pastas  | Should     | Hoje são duas escritas: o outro aparelho pode ver a nota um instante fora da pasta.            | Fica para depois (ver abaixo) |
+| 6      | Mapeamento das funcionalidades e do que não funciona                                       | Must       | Pedido da professora. Dá à equipe a lista do que falta corrigir.                               | Feito (docs/MAPEAMENTO.md)    |
+ 
+**O que fica para depois e por quê:**
+ 
+- **Envio em lote de nota e pasta (item 5):** muda o teste do PR \#13, que hoje exige duas escritas. A equipe precisa combinar a mudança com o autor antes.
+- **Persistência offline na Web:** foi desligada em uma sprint anterior por problemas na Web. O pedido do cliente é no celular.
+- **Aviso ao sair da conta com notas pendentes:** a nota só sobe quando a mesma conta entra de novo no mesmo aparelho. Caso raro, precisa de teste em aparelho.
+- **Outros bugs do mapeamento** (limpar todas as notas sem confirmação, app que fecha sem o documento de pastas, pasta com “.” no nome, entre outros): não fazem parte do pedido deste cliente.
+### Sprint 3
+ 
+**Sprint Goal:** a nota escrita sem internet aparece no outro aparelho da conta uma única vez e completa, e salvar, editar ou apagar sem internet nunca trava a tela.
+ 
+**Papéis no Sprint 3** (quem ainda não foi PO ou SM assume agora):
+ 
+| **Papel**          | **Integrante**                                                 |
+|--------------------|----------------------------------------------------------------|
+| Product Owner (PO) | Vinicius Eduardo Thilles                                       |
+| Scrum Master (SM)  | César Vinícius Micheluzzi                                      |
+| Desenvolvedores    | Bernardo Wehmuth, Gustavo Henrique Sora e Valdeci Novak Junior |
+ 
+**Backlog do Sprint 3** (pontos votados no Planning Poker, com as cartas reveladas ao mesmo tempo):
+ 
+| **\#** | **Item**                                                        | **Tipo**           | **Planning Poker** | **MoSCoW** | **Responsável**                                   |
+|--------|-----------------------------------------------------------------|--------------------|--------------------|------------|---------------------------------------------------|
+| 1      | notat-1: Testar funcionalidades implementadas                   | Qualidade          | 21                 | Must       | Gustavo                                           |
+| 2      | notat-2: Gravar vídeo da aplicação                              | Entrega            | 13                 | Must       | César                                             |
+| 3      | notat-3: Prova de testes passando                               | Qualidade          | 8                  | Must       | Valdeci                                           |
+| 4      | notat-4: Verificar funcionalidades que não funcionam            | Documentação       | 13                 | Must       | Bernardo                                          |
+| 5      | notat-5: Compactar projeto em zip para envio                    | Entrega            | 13                 | Must       | César e Vinicius                                  |
+| 6      | notat-6: Readme                                                 | Documentação       | 8                  | Must       | César e Vinicius                                  |
+| 7      | notat-7: Montar planning poker                                  | Planejamento       | 3                  | Must       | César e Vinicius                                  |
+| 8      | notat-8: Escrever a User Story                                  | Planejamento       | 8                  | Must       | César e Vinicius                                  |
+| 9      | notat-9: Investigar o envio de notas criadas offline            | História (cliente) | 13                 | Must       | Gustavo                                           |
+| 10     | notat-10: Corrigir nota offline que não chega em outro aparelho | História (cliente) | 13                 | Must       | Gustavo                                           |
+| 11     | notat-11: Corrigir notas duplicadas na sincronização            | História (cliente) | 21                 | Must       | Gustavo                                           |
+| 12     | notat-12: Testes da história do cliente                         | Qualidade          | 13                 | Must       | Gustavo                                           |
+| 13     | notat-13: Item de reuso: teste de regressão antes da mudança    | Dívida técnica     | 8                  | Must       | Bernardo                                          |
+| 14     | notat-14: Item de reuso: aplicar padrão de projeto              | Dívida técnica     | 8                  | Must       | Bernardo                                          |
+| 15     | notat-15: Pull Requests revisados e CI passando                 | Qualidade          | 8                  | Must       | Equipe                                            |
+| 16     | notat-16: Plano do release (MoSCoW)                             | Planejamento       | 5                  | Must       | César e Vinicius                                  |
+| 17     | notat-17: Prints para o README                                  | Entrega            | 5                  | Must       | César e Vinicius                                  |
+| 18     | notat-18: Roteiro do vídeo e link no README                     | Entrega            | 8                  | Must       | César e Vinicius                                  |
+| –      | Bugs do mapeamento fora do pedido                               | Funcional          | –                  | Won't      | Fora do pedido deste sprint (não entra no total). |
+ 
+Total estimado: 189 pontos.
+ 
+#### Definition of Done (DoD)
+ 
+Uma história só é considerada pronta quando:
+ 
+- Tem teste automatizado cobrindo o caminho principal;
+- O teste de correção de bug falhava antes da correção e passa depois;
+- Não introduz code smell conhecido;
+- Foi revisada por pelo menos um colega, com comentários registrados no pull request;
+- Está mergeada na branch principal e o CI passou (flutter analyze e flutter test);
+- O que já funcionava na N1 e na N2 continua funcionando (todos os testes passando);
+- Os critérios de aceite foram conferidos pelo PO rodando o app em emulador ou aparelho.
+### Itens do pedido que já funcionavam
+ 
+A regra da N3 pede que o que já funciona entre no backlog como pronto, com o teste que comprova. Estes critérios da US3 já estavam atendidos pela US2 do Sprint 2:
+ 
+| **Critério já atendido**                                 | **Teste que comprova**                                                                                                                                                                                             |
+|----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Nota offline é enviada uma única vez ao reconectar       | test/offline_note_sync_test.dart: “quando a conexao volta, a nota e enviada ao servidor uma unica vez”; test/offline_sync_test.dart: “e enviada ao reconectar” (único teste novo que já passava no código antigo). |
+| Reenvio após falha não duplica                           | test/offline_note_sync_test.dart: “o envio falha no meio e e repetido: a nota nao duplica”.                                                                                                                        |
+| Conteúdo chega completo                                  | test/offline_note_sync_test.dart: “o conteudo chega completo ao servidor” (acentos, emoji, cerca de 46 mil caracteres).                                                                                            |
+| Salvar de novo com o mesmo id não cria outra nota        | test/offline_note_sync_test.dart: “salvar a mesma nota de novo (mesmo id) nao cria outra”.                                                                                                                         |
+| Nota pendente aparece com ícone até o servidor confirmar | Conferência no aparelho (passo a passo no README).                                                                                                                                                                 |
+ 
+### Entrega da US3: nota sincronizada entre aparelhos
+ 
+Feita na branch fix/sync-notas-offline (testes 540815d e c93ffab - correção 6bcb419 - documentação 51eae9d - merge da main 44b04ca). PR: \#15 (fix/sync-notas-offline - main), revisado e aprovado por Valdeci Novak Junior (ValdeciNovak).
+ 
+- **Caminho da nota:** a nota fica no cache local do Firestore (persistenceEnabled: true em main.dart). O próprio SDK guarda a escrita numa fila no aparelho e a envia quando a conexão volta. Nenhum código do app dispara o envio; o connectivity_plus só escolhe a mensagem mostrada.
+- **Causa da duplicata:** addDocument fazia await na escrita, e esse Future só termina quando o servidor confirma. Sem internet a tela ficava parada depois do “Save”. O usuário tocava de novo e cada toque gerava um UUID novo, ou seja, uma nota nova na fila. (Corrigido na N2 com o id gerado uma vez por tela.)
+- **Causas de a nota não aparecer no outro aparelho:** nota e lista da pasta sobem em escritas separadas (a nota pode subir fora da pasta se o documento de pastas não existir); na Web a fila fica só na memória e se perde ao recarregar; se o usuário sai da conta antes de sincronizar, a nota só sobe quando a mesma conta entrar de novo no mesmo aparelho.
+- **O que o Sprint 3 acrescentou:** o “Save” das telas de criar e editar ignora novos toques enquanto salva (\_saving); deleteNote não espera mais o servidor e não trava offline (syncInBackground), com o erro do servidor indo para um snackbar.
+- **Testes:** test/offline_sync_test.dart usa o dublê test/support/offline_firestore.dart, que separa o cache do aparelho do servidor e guarda as escritas numa fila que só sobe ao reconectar. Cobre: salvar sem travar, nota pendente até reconectar, envio ao reconectar, conteúdo completo na pasta certa, erro do servidor em onSyncError, salvar duas vezes sem duplicar, editar e trocar de pasta offline, e apagar offline. Antes da correção, só “e enviada ao reconectar” passava; os demais davam TimeoutException ou encontravam 2 notas.
+- **Limitações:** nota e pasta ainda são duas escritas; Web sem persistência offline; notas pendentes presas à conta que as criou.
+### Item de reuso: padrão de projeto
+ 
+As tarefas notat-13 e notat-14 (item de reuso) não foram concluídas no Sprint 3. O padrão escolhido e o lugar onde será aplicado estão no quadro abaixo; o código ainda não foi feito. O quadro resume a aplicação:
+ 
+| **Campo**         | **Descrição**                                                                                                                                                                                                                            |
+|-------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Padrão            | Adapter.                                                                                                                                                                                                                                 |
+| Problema real     | Os testes precisam simular o Firestore com três dublês diferentes (\_SlowServerFirestore, \_Network e OfflineFirestore), todos implementando classes seladas do SDK (subtype_of_sealed_class). Cada mudança no SDK pode quebrar os três. |
+| Onde aplicar      | Uma interface do app para gravar notas e pastas (salvar, apagar, mover de pasta), com um adaptador que traduz para o Firestore. FirestoreService passa a depender da interface.                                                          |
+| Teste que protege | Previsto: test/note_repository_test.dart, com testes de regressão sobre FirestoreService (salvar, apagar e mover nota de pasta), escrito e passando antes da refatoração. Ainda não implementado.                                       |
+| Commits e PR      | Sem PR: o item não foi concluído no Sprint 3 (ver Resultado do Sprint 3).                                                                                                                                                                |
+ 
+### Conferência do que já funcionava (N1 e N2)
+ 
+Antes do vídeo, todos os testes foram rodados. O arquivo test/sprint_features_test.dart foi criado para conferir funcionalidades das sprints anteriores que não tinham teste: criar pasta, nota entrando e saindo da pasta, abrir nota (inclusive criada offline, antes de sincronizar), limpar todas as notas, contar notas e excluir meus dados, inclusive com mais de 500 documentos (vários lotes). Todos passaram sem precisar de correção.
+ 
+**Resultado:** 78 testes passando no commit 44b04ca (flutter test), sem erros nem warnings no flutter analyze.
+ 
+### O que não funciona
+ 
+Levantado em docs/MAPEAMENTO.md, pela leitura do código e pelos testes. “Provável” indica que ainda não foi conferido em aparelho.
+ 
+| **\#** | **Problema**                                                                         | **Efeito**                                                 | **Situação**                  |
+|--------|--------------------------------------------------------------------------------------|------------------------------------------------------------|-------------------------------|
+| 1      | Nota e lista da pasta sobem em escritas separadas                                    | Nota pode aparecer fora da pasta no outro aparelho         | Em parte corrigido            |
+| 2      | “Clear All notes” não pede confirmação, não aguarda as exclusões e espera o servidor | Offline nada é apagado até reconectar; um toque apaga tudo | Confirmado no código          |
+| 3      | Providers guardam o uid de quem entrou primeiro                                      | Ao trocar de conta, pode mostrar erro ou dados antigos     | Provável                      |
+| 4      | Nome de pasta com “.” vira caminho aninhado                                          | Pasta “a.b” aparece como “a”                               | Confirmado no código          |
+| 5      | Sem o documento de pastas, a aba Folder chama exit(0)                                | App fecha sozinho                                          | Confirmado no código          |
+| 6      | Cadastro fecha a tela mesmo com erro                                                 | Usuário perde o que digitou                                | Confirmado no código          |
+| 7      | Login de conta não verificada deixa o botão desabilitado                             | Precisa sair da tela para tentar de novo                   | Confirmado no código          |
+| 8      | EditNote recria os controllers a cada build                                          | Vazamento de memória; pode perder texto digitado           | Provável                      |
+| 9      | Em release, qualquer erro de Flutter fecha o app (exit(1))                           | App fecha sem aviso                                        | Confirmado no código          |
+| 10     | Web sem persistência offline                                                         | Nota offline se perde ao recarregar                        | Confirmado (decisão anterior) |
+| 11     | Não existe tela de busca, embora o texto buscável seja salvo                         | Funcionalidade inexistente                                 | Confirmado                    |
+ 
+### Pull Requests do Sprint 3
+ 
+| **\#** | **Item**                                                                                               | **PR**     | **Autor**   | **Revisão registrada no PR**                                                                      | **Merge e CI**                                                              |
+|--------|--------------------------------------------------------------------------------------------------------|------------|-------------|---------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| 1      | US3: nota sincronizada entre aparelhos (Save sem toques repetidos, apagar offline, testes, mapeamento) | \#15       | GustavoSora | ValdeciNovak (Valdeci): aprovou após analisar as alterações; sem problemas que impedissem o merge | Mergeado na main (a17ae99); CI com 2 checks passando                        |
+| 2      | Item de reuso                                                                                          | Não aberto | —           | —                                                                                                 | Não concluído no Sprint 3                                                   |
+| 3      | README Sprint 3                                                                                        | Não aberto | —           | —                                                                                                 | Feito neste README |
+ 
+### Testes automatizados
+ 
+A pasta test/ contém os arquivos abaixo. Para rodar: flutter pub get e depois flutter test.
+ 
+| **Arquivo**                             | **O que cobre**                                                                                                                           | **Origem** |
+|-----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|------------|
+| test/offline_sync_test.dart             | US3: salvar, editar e apagar offline sem travar, envio ao reconectar, conteúdo completo, salvar duas vezes sem duplicar, erro do servidor | Sprint 3   |
+| test/sprint_features_test.dart          | Funcionalidades da N1 e N2: pastas, abrir nota, limpar notas, excluir meus dados                                                          | Sprint 3   |
+| test/support/offline_firestore.dart     | Dublê: cache do aparelho, servidor e fila de escritas                                                                                     | Sprint 3   |
+| test/offline_note_sync_test.dart        | US2: envio único, reenvio sem duplicata, conteúdo completo, edição offline                                                                | \#13       |
+| test/empty_folder_test.dart             | US1: esvaziar pasta com servidor lento ou indisponível                                                                                    | \#11       |
+| test/home_tab_bar_test.dart             | Abas All/Folder desenhadas sem erro e troca de aba                                                                                        | \#14       |
+| test/save_feedback_test.dart            | Smell 1: mensagem ao salvar                                                                                                               | \#8        |
+| test/firestore_folder_methods_test.dart | Smell 2: escritas na lista de pastas                                                                                                      | \#9        |
+| test/firestore_methods_note_test.dart   | Smell 3: montagem da nota                                                                                                                 | \#10, \#13 |
+| test/regex_test.dart                    | Validação de email e senha                                                                                                                | \#7        |
+| test/models_test.dart                   | Models Note e DeletionResult                                                                                                              | \#7        |
+| test/widget_test.dart                   | Componentes CustomButton e InputTextField                                                                                                 | \#7        |
+ 
+### Prints
+ 
+**Votação do Planning Poker** (com os votos de todos):
+ 
+![Votação do Planning Poker]
+<img width="1031" height="682" alt="image" src="https://github.com/user-attachments/assets/5456b6fc-436a-45e4-8ca4-a46c0c3ef957" />
+
+ 
+**Resultado dos testes** (flutter test passando):
+ 
+![CI do PR #15: job Analyze & Test passou (78 testes)]
+<img width="809" height="400" alt="image" src="https://github.com/user-attachments/assets/9a0b832b-f2eb-4c93-a1ae-f923a75e34bf" />
+
+ 
+*CI do PR #15 (commit 44b04ca): o job “Analyze & Test”, que roda flutter analyze e flutter test, passou (78 testes).*
+ 
+### Resultado do Sprint 3
+ 
+**Sprint Goal atingido?** Sim, para a história do cliente (o item de reuso ficou de fora). Pelos testes automatizados, a nota escrita offline sobe uma única vez e completa, e salvar, editar e apagar offline não travam a tela.
+ 
+**O que ficou de fora e por quê:**
+ 
+- Nota e pasta no mesmo envio: muda o teste da N2 e precisa ser combinado com o autor.
+- Persistência offline na Web e aviso ao sair com notas pendentes: fora do pedido, que é no celular.
+- Bugs do mapeamento que não fazem parte do pedido (tabela “O que não funciona”).
+- Item de reuso (padrão Adapter, notat-13 e notat-14): não deu tempo de concluir no sprint; fica para o próximo, com o teste de regressão escrito antes da mudança.
+**Link do vídeo:** [https://drive.google.com/file/d/1YPIlD1zl09-hEJ6K8yUH9KIk5xnpxdRL/view?usp=sharing](https://drive.google.com/file/d/1YPIlD1zl09-hEJ6K8yUH9KIk5xnpxdRL/view?usp=sharing)
+ 
